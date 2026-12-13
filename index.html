@@ -22,14 +22,46 @@
       --gold:#ff9ec4;          /* 포인트 2 - 핑크 */
       --navy:#2e3a59;
       --round:'Jua','Noto Sans KR',sans-serif; /* 둥근 제목 폰트 */
+      /* 테마별로 바뀌는 보조 색 (밝은 테마 기본값) */
+      --body-grad:linear-gradient(180deg,#cfe6ff 0%,#eaf4ff 40%,#f3f9ff 100%);
+      --header-bg:rgba(255,255,255,.72);
+      --glow:rgba(255,255,255,.55);
+      --paper:#fffdf5;          /* 노트지 배경 */
+      --paper-border:#e7decb;
+      --paper-rule:#dfe8f0;     /* 노트 괘선 */
     }
+    /* ===== 야간(다크) 테마 ===== */
+    html[data-theme="dark"] {
+      --bg:#0f1626;
+      --bg-soft:#141d30;
+      --panel:#1a2338;
+      --panel-2:#202c45;
+      --line:#2c3a57;
+      --text:#e7edf7;
+      --muted:#9fb0cf;
+      --mint:#6cb4ff;
+      --mint-ink:#bcdcff;
+      --gold:#ff9ec4;
+      --navy:#e7edf7;
+      --body-grad:linear-gradient(180deg,#0b1120 0%,#0f1626 45%,#141d30 100%);
+      --header-bg:rgba(16,22,38,.72);
+      --glow:rgba(120,170,255,.16);
+      --paper:#1c2746;          /* 어두운 노트지 */
+      --paper-border:#324163;
+      --paper-rule:#30405f;
+    }
+    /* 테마 전환 시 부드럽게 */
+    html[data-theme] body,
+    html[data-theme] header,
+    html[data-theme] .card,
+    html[data-theme] .hero .wrap { transition:background-color .3s ease, color .3s ease, border-color .3s ease; }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; scroll-padding-top:88px; }
     body {
       margin:0; color:var(--text);
       font-family:Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
       line-height:1.75; overflow-x:hidden;
-      background:linear-gradient(180deg,#cfe6ff 0%,#eaf4ff 40%,#f3f9ff 100%);
+      background:var(--body-grad);
       background-attachment:fixed;
     }
     a { color:inherit; text-decoration:none; }
@@ -40,11 +72,11 @@
     #spotlight {
       position:fixed; inset:0; z-index:0; pointer-events:none;
       background:radial-gradient(560px circle at var(--mx,50%) var(--my,30%),
-        rgba(255,255,255,.55), transparent 62%);
+        var(--glow), transparent 62%);
       transition:background .12s ease-out;
     }
-    /* 마우스에 반응하는 점/선 파티클 캔버스 */
-    #bg-particles { position:fixed; inset:0; z-index:0; pointer-events:none; }
+    /* 마우스를 따라오는 은하수(별가루) 트레일 캔버스 */
+    #bg-stardust { position:fixed; inset:0; z-index:1; pointer-events:none; }
     /* 은은한 도트 + 구름 느낌의 고정 배경 */
     #bg-grid {
       position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.7;
@@ -60,7 +92,7 @@
     /* ===== 헤더 ===== */
     header {
       position:sticky; top:0; z-index:20;
-      background:rgba(255,255,255,.72); border-bottom:1px solid var(--line);
+      background:var(--header-bg); border-bottom:1px solid var(--line);
       backdrop-filter:blur(14px);
     }
     .nav { min-height:70px; display:flex; justify-content:space-between; align-items:center; gap:20px; }
@@ -72,11 +104,76 @@
       background:var(--mint); transition:width .25s ease;
     }
     .menu a:hover, .menu a:focus-visible { color:var(--mint); }
+    /* 현재 보고 있는 섹션 메뉴 강조 */
+    .menu a.active { color:var(--mint); }
+    .menu a.active::after { width:100%; }
+    /* 낮/야간 테마 토글 버튼 */
+    .theme-toggle {
+      margin-left:14px; flex:0 0 auto;
+      width:38px; height:38px; border-radius:50%;
+      border:1px solid var(--line); background:var(--panel);
+      color:var(--text); font-size:17px; line-height:1; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center;
+      transition:transform .18s ease, background .25s, border-color .25s, color .25s;
+    }
+    .theme-toggle:hover { transform:translateY(-2px); border-color:var(--mint); color:var(--mint); }
+    .theme-toggle:focus-visible { outline:2px solid var(--mint); outline-offset:2px; }
+    html[data-theme="dark"] #bg-grid { opacity:.22; }
     .menu a:hover::after, .menu a:focus-visible::after { width:100%; }
 
     /* ===== 히어로 ===== */
-    .hero { padding:120px 0 120px; position:relative; }
-    .eyebrow { color:var(--mint); font-weight:700; font-size:13px; letter-spacing:3px; text-transform:uppercase; }
+    .hero { padding:72px 0 90px; position:relative; }
+    /* 첫 화면: 노트지(도화지) 카드 */
+    .hero .wrap {
+      position:relative;
+      background:var(--paper);            /* 노트지 */
+      border:1px solid var(--paper-border);
+      border-radius:14px;
+      padding:78px 60px 60px 78px;        /* 위: 스프링 링 공간 / 왼쪽: 마진선 공간 */
+      margin-top:14px;                    /* 링이 카드 위로 걸쳐지는 공간 */
+      box-shadow:0 18px 40px -18px rgba(70,60,30,.28), 0 2px 0 rgba(0,0,0,.03);
+      /* 노트 괘선(가로줄) + 왼쪽 빨간 마진선 */
+      background-image:
+        linear-gradient(90deg, transparent 54px, #f3b8c2 54px, #f3b8c2 56px, transparent 56px),
+        repeating-linear-gradient(transparent 0px, transparent 33px, var(--paper-rule) 33px, var(--paper-rule) 34px);
+      background-position:0 48px;         /* 괘선을 링 아래에서 시작 */
+      background-attachment:local;
+    }
+    /* 종이 상단의 펀치 구멍 (스프링이 통과하는 구멍) */
+    .hero .wrap::before {
+      content:""; position:absolute; left:40px; right:40px; top:16px; height:16px;
+      background-image:radial-gradient(circle at center,
+        #c9d2dd 0 5px, #b4bdc9 5px 6px, transparent 6px);
+      background-size:52px 16px; background-repeat:repeat-x;
+    }
+    /* 구멍을 통과하는 금속 스프링 링 */
+    .hero .wrap::after {
+      content:""; position:absolute; left:40px; right:40px; top:2px; height:20px; z-index:3;
+      background-image:linear-gradient(180deg, #d9dde3 0%, #a9b2bf 45%, #7f8a9a 100%);
+      -webkit-mask-image:radial-gradient(circle at center,
+        transparent 0 6px, #000 6px 9px, transparent 9px);
+      mask-image:radial-gradient(circle at center,
+        transparent 0 6px, #000 6px 9px, transparent 9px);
+      -webkit-mask-size:52px 20px; mask-size:52px 20px;
+      -webkit-mask-repeat:repeat-x; mask-repeat:repeat-x;
+      filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));
+    }
+    /* 첫 화면: 글(왼쪽) + 프로필 사진(오른쪽) 2단 */
+    .hero-inner { display:flex; align-items:center; gap:36px; }
+    .hero-text { flex:1 1 auto; min-width:0; }
+    .hero-photo { flex:0 0 auto; position:relative; width:360px; }
+    /* 키치한 폴라로이드 사진 */
+    .polaroid {
+      margin:0; background:#fff; padding:14px; border-radius:4px;
+      box-shadow:0 14px 30px -10px rgba(40,40,60,.35), 0 2px 6px rgba(0,0,0,.12);
+      transform:rotate(4deg); transition:transform .3s ease;
+    }
+    .hero-photo:hover .polaroid { transform:rotate(0deg) scale(1.03); }
+    .polaroid img {
+      display:block; width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:2px;
+      background:#eef3fa;
+    }
+    .eyebrow { color:var(--mint); font-weight:700; font-size:clamp(18px,2.4vw,26px); letter-spacing:1.5px; text-transform:uppercase; }
     h1 {
       color:var(--text); font-family:var(--round); font-size:clamp(40px,6.6vw,70px); line-height:1.25;
       letter-spacing:0; margin:18px 0 12px; font-weight:400;
@@ -166,17 +263,28 @@
     @media(max-width:750px) {
       .nav { align-items:flex-start; flex-direction:column; padding-top:16px; padding-bottom:16px; gap:10px; }
       .menu { gap:12px 17px; } .menu a { font-size:12px; }
-      .hero { padding:80px 0; } section { padding:62px 0; }
+      .hero { padding:48px 0 60px; } section { padding:62px 0; }
+      .hero .wrap {
+        padding:58px 20px 40px 44px; border-radius:12px;
+        background-image:
+          linear-gradient(90deg, transparent 32px, #f3b8c2 32px, #f3b8c2 34px, transparent 34px),
+          repeating-linear-gradient(transparent 0px, transparent 31px, var(--paper-rule) 31px, var(--paper-rule) 32px);
+        background-position:0 44px;
+      }
+      .hero .wrap::before { left:18px; right:18px; }
+      .hero .wrap::after  { left:18px; right:18px; }
+      .hero-inner { flex-direction:column; align-items:flex-start; gap:30px; }
+      .hero-photo { width:min(78vw,300px); margin:4px auto 0; }
       .info-grid,.cards,.career-grid { grid-template-columns:1fr; } h1 { letter-spacing:-1px; }
     }
     /* 모바일/모션 축소: 무거운 효과 끄기 */
     @media(max-width:750px) {
-      #spotlight, #bg-particles { display:none; }
+      #spotlight, #bg-stardust { display:none; }
       .card { transform:none !important; }
     }
     @media (prefers-reduced-motion:reduce) {
       .reveal { opacity:1; transform:none; transition:none; }
-      #spotlight, #bg-particles { display:none; }
+      #spotlight, #bg-stardust { display:none; }
       .type-caret { animation:none; }
     }
 
@@ -256,8 +364,20 @@
     #guestbook input[type=text]::placeholder { color:#9aa6c2; }
     #guestbook input[type=text]:focus-visible { outline:2px solid var(--mint); outline-offset:1px; border-color:var(--mint); }
     #guestbook .gb-count { font-size:11px; color:var(--muted); text-align:right; }
-    #guestbook .gb-submit { padding:11px 22px; border-radius:999px; border:1px solid var(--mint); background:var(--mint); color:#fff; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; height:44px; transition:transform .18s, box-shadow .25s; }
+    #guestbook .gb-submit { position:relative; padding:11px 22px; border-radius:999px; border:1px solid var(--mint); background:var(--mint); color:#fff; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; height:44px; transition:transform .18s, box-shadow .25s; }
     #guestbook .gb-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(90,169,245,.4); }
+    /* 글자 수 한도 임박 안내 */
+    #guestbook .gb-count.warn { color:var(--gold); font-weight:700; }
+    /* 등록 성공 시 버튼에서 튀는 반짝이 */
+    .gb-spark { position:fixed; z-index:60; width:8px; height:8px; border-radius:50%; pointer-events:none;
+      background:var(--gold); box-shadow:0 0 6px var(--gold); will-change:transform,opacity; }
+    @keyframes gb-spark-fly { to { transform:translate(var(--dx), var(--dy)) scale(.3); opacity:0; } }
+    /* 새로 등록된 방명록 글 강조 */
+    @keyframes gb-new-pop { 0% { background:rgba(255,158,196,.22); } 100% { background:var(--panel); } }
+    #guestbook .gb-item.is-new { animation:gb-new-pop 1.6s ease forwards; border-color:var(--gold); }
+    @media (prefers-reduced-motion:reduce) {
+      #guestbook .gb-item.is-new { animation:none; }
+    }
     #guestbook .gb-submit:disabled { opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
     #guestbook .gb-status { min-height:20px; font-size:13px; margin:2px 0 26px; }
     #guestbook .gb-status.ok { color:var(--mint-ink); }
@@ -273,10 +393,23 @@
     #guestbook .gb-total { color:var(--muted); font-size:13px; margin:0 0 14px; min-height:18px; }
     @media(max-width:750px) { #guestbook .gb-form { grid-template-columns:1fr; } #guestbook .gb-submit { width:100%; } }
   </style>
+  <script>
+    /* 테마를 페이지가 그려지기 전에 즉시 적용해 깜빡임(FOUC) 방지 */
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
 </head>
 <body>
   <div id="bg-grid" aria-hidden="true"></div>
-  <canvas id="bg-particles" aria-hidden="true"></canvas>
+  <canvas id="bg-stardust" aria-hidden="true"></canvas>
   <div id="spotlight" aria-hidden="true"></div>
 
   <header>
@@ -285,30 +418,38 @@
       <div class="menu">
         <a href="#about">ABOUT</a><a href="#education">EDUCATION</a><a href="#certifications">CERTIFICATIONS</a><a href="#skills">SKILLS</a><a href="#career">CAREER</a><a href="#project">PROJECT</a><a href="#contact">CONTACT</a><a href="#music">MUSIC</a><a href="#guestbook">GUESTBOOK</a>
       </div>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="낮/야간 테마 전환" title="낮/야간 테마 전환">🌙</button>
     </nav>
   </header>
   <main>
-    <div class="hero" id="home"><div class="wrap">
-      <div class="eyebrow">Finance · Economics · Data</div>
-      <h1>안녕하세요,<br><span class="accent">정다빈</span>입니다.</h1>
-      <p class="type-line"><span id="typed"></span><span class="type-caret">&nbsp;</span></p>
-      <p>금융과 데이터를 연결하는 인재를 꿈꿉니다.<br>경제를 이해하고, 데이터를 분석하며, 더 나은 의사결정에 기여하고 싶습니다.</p>
-      <div class="actions"><a class="btn primary" href="#about">자기소개 보기 →</a><a class="btn secondary" href="#contact">Contact Me</a></div>
-    </div></div>
+    <div class="hero" id="home"><div class="wrap"><div class="hero-inner">
+      <div class="hero-text">
+        <div class="eyebrow">국민대학교 경영정보학부 · 비즈니스IT전공</div>
+        <h1>안녕하세요,<br><span class="accent">정다빈</span>입니다.</h1>
+        <p class="type-line"><span id="typed"></span><span class="type-caret">&nbsp;</span></p>
+        <p>금융과 데이터를 연결하는 인재를 꿈꿉니다.<br>경제를 이해하고, 데이터를 분석하며, 더 나은 의사결정에 기여하고 싶습니다.</p>
+        <div class="actions"><a class="btn primary" href="#about">자기소개 보기 →</a><a class="btn secondary" href="#contact">Contact Me</a></div>
+      </div>
+      <div class="hero-photo reveal">
+        <figure class="polaroid">
+          <img src="images/profile.jpg" alt="정다빈 프로필 사진" loading="lazy">
+        </figure>
+      </div>
+    </div></div></div>
     <section id="about"><div class="wrap">
       <h2 class="section-title reveal">About Me</h2><p class="section-sub reveal">저를 소개합니다</p>
-      <p class="intro reveal">안녕하세요. 국민대학교 경영정보학부에 재학 중인 정다빈입니다. 경영정보학을 공부하며 데이터 분석과 정보기술에 대한 이해를 넓히고 있습니다. 경제학과 금융시장에도 관심을 갖고 공부하며, 데이터를 기반으로 합리적인 의사결정을 돕는 금융 분야의 인재로 성장하고자 합니다.</p>
+      <p class="intro reveal">안녕하세요. 국민대학교 경영정보학부 비즈니스IT전공에 재학 중인 정다빈입니다. 경영정보학을 공부하며 데이터 분석과 정보기술에 대한 이해를 넓히고 있습니다. 경제학과 금융시장에도 관심을 갖고 공부하며, 데이터를 기반으로 합리적인 의사결정을 돕는 금융 분야의 인재로 성장하고자 합니다.</p>
       <div class="info-grid reveal" style="margin-top:28px">
         <div class="card"><div class="label">Name</div><div class="value">정다빈 | Jung Da Bin</div></div>
         <div class="card"><div class="label">University</div><div class="value">국민대학교</div></div>
-        <div class="card"><div class="label">Major</div><div class="value">경영정보학부</div></div>
+        <div class="card"><div class="label">Major</div><div class="value">경영정보학부 비즈니스IT전공</div></div>
         <div class="card"><div class="label">Interests</div><div class="value">경제학 · 금융 · 데이터 분석</div></div>
       </div>
     </div></section>
     <section class="alt" id="education"><div class="wrap">
       <h2 class="section-title reveal">Education</h2><p class="section-sub reveal">현재 학력</p>
       <div class="timeline reveal">
-        <div class="timeline-item"><div class="date">2026.03 – 현재</div><h3>국민대학교 · 경영정보학부</h3><p>데이터 분석, 프로그래밍, 데이터베이스 및 경영정보 관련 학습</p></div>
+        <div class="timeline-item"><div class="date">2026.03 – 현재</div><h3>국민대학교 · 경영정보학부 비즈니스IT전공</h3><p>데이터 분석, 프로그래밍, 데이터베이스 및 경영정보 관련 학습</p></div>
       </div>
     </div></section>
     <section id="certifications"><div class="wrap">
@@ -474,6 +615,26 @@
       tick();
     })();
 
+    /* 1-b) 낮/야간 테마 토글 */
+    (function themeToggle() {
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      const root = document.documentElement;
+      function sync() {
+        const dark = root.getAttribute('data-theme') === 'dark';
+        btn.textContent = dark ? '☀️' : '🌙';
+        btn.setAttribute('aria-pressed', String(dark));
+        btn.title = dark ? '밝은 테마로 전환' : '야간 테마로 전환';
+      }
+      sync();
+      btn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        sync();
+      });
+    })();
+
     /* 2) 스크롤 등장 (IntersectionObserver) */
     (function reveal() {
       const items = document.querySelectorAll('.reveal');
@@ -482,6 +643,31 @@
         entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
       }, { threshold:.14, rootMargin:'0px 0px -8% 0px' });
       items.forEach(i => io.observe(i));
+    })();
+
+    /* 2-b) 현재 보고 있는 섹션에 맞춰 메뉴 강조 */
+    (function navActive() {
+      const links = Array.from(document.querySelectorAll('.menu a[href^="#"]'));
+      if (!links.length || !('IntersectionObserver' in window)) return;
+      const map = new Map();
+      links.forEach(a => {
+        const sec = document.querySelector(a.getAttribute('href'));
+        if (sec) map.set(sec, a);
+      });
+      let current = null;
+      function setActive(a) {
+        if (a === current) return;
+        links.forEach(l => l.classList.remove('active'));
+        if (a) a.classList.add('active');
+        current = a;
+      }
+      const io = new IntersectionObserver((entries) => {
+        // 화면에 들어온 섹션 중 가장 위쪽 것을 현재 섹션으로 본다.
+        const visible = entries.filter(e => e.isIntersecting)
+          .sort((p, q) => p.boundingClientRect.top - q.boundingClientRect.top);
+        if (visible.length) setActive(map.get(visible[0].target));
+      }, { rootMargin:'-45% 0px -50% 0px', threshold:0 });
+      map.forEach((_, sec) => io.observe(sec));
     })();
 
     if (!isDesktop || reduce) return; /* 모바일/모션 축소: 아래 마우스 효과는 생략 */
@@ -518,55 +704,72 @@
       });
     })();
 
-    /* 5) 마우스에 반응하는 점/선 파티클 */
-    (function particles() {
-      const cv = document.getElementById('bg-particles');
+    /* 5) 마우스를 따라오는 은하수(별가루) 트레일 */
+    (function stardust() {
+      const cv = document.getElementById('bg-stardust');
       const ctx = cv.getContext('2d');
-      let w, h, dpr, pts, mouse = { x:-9999, y:-9999 };
+      let w, h, dpr, stars = [], mx = -9999, my = -9999, pmx = -9999, pmy = -9999, active = false;
+      const COLORS = ['255,255,255', '255,224,245', '198,228,255', '255,246,210'];
       function resize() {
         dpr = Math.min(2, devicePixelRatio || 1);
         w = cv.width = innerWidth * dpr; h = cv.height = innerHeight * dpr;
         cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
-        const n = Math.min(90, Math.floor(innerWidth / 18));
-        pts = Array.from({ length:n }, () => ({
-          x:Math.random() * w, y:Math.random() * h,
-          vx:(Math.random() - .5) * .25 * dpr, vy:(Math.random() - .5) * .25 * dpr
-        }));
       }
       resize();
       addEventListener('resize', resize);
-      addEventListener('pointermove', e => { mouse.x = e.clientX * dpr; mouse.y = e.clientY * dpr; }, { passive:true });
-      addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
-      const LINK = 130, MLINK = 180;
+      addEventListener('pointermove', e => {
+        mx = e.clientX * dpr; my = e.clientY * dpr; active = true;
+      }, { passive:true });
+      addEventListener('pointerleave', () => { active = false; });
+
+      function spawn(x, y, n) {
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * 6.28, sp = (Math.random() * .6 + .1) * dpr;
+          stars.push({
+            x:x + (Math.random() - .5) * 14 * dpr,
+            y:y + (Math.random() - .5) * 14 * dpr,
+            vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - .15 * dpr,
+            r:(Math.random() * 1.6 + .6) * dpr,
+            life:1, decay:Math.random() * .012 + .008,
+            tw:Math.random() * 6.28, tws:Math.random() * .25 + .08,
+            c:COLORS[(Math.random() * COLORS.length) | 0]
+          });
+        }
+      }
+
       function frame() {
         ctx.clearRect(0, 0, w, h);
-        for (const p of pts) {
-          p.x += p.vx; p.y += p.vy;
-          if (p.x < 0 || p.x > w) p.vx *= -1;
-          if (p.y < 0 || p.y > h) p.vy *= -1;
-          // 마우스 쪽으로 살짝 끌림
-          const dmx = mouse.x - p.x, dmy = mouse.y - p.y, dm = Math.hypot(dmx, dmy);
-          if (dm < 220 * dpr) { p.x += dmx / dm * .4; p.y += dmy / dm * .4; }
-        }
-        // 선 연결
-        for (let i = 0; i < pts.length; i++) {
-          for (let j = i + 1; j < pts.length; j++) {
-            const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-            if (d < LINK * dpr) {
-              ctx.strokeStyle = 'rgba(90,169,245,' + (.18 * (1 - d / (LINK * dpr))) + ')';
-              ctx.lineWidth = dpr; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-            }
-          }
-          // 마우스-점 연결
-          const a = pts[i], d = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-          if (d < MLINK * dpr) {
-            ctx.strokeStyle = 'rgba(255,158,196,' + (.3 * (1 - d / (MLINK * dpr))) + ')';
-            ctx.lineWidth = dpr; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        /* 커서가 움직인 거리만큼 별가루를 뿌려 은하수 띠를 만든다 */
+        if (active && pmx > -9000) {
+          const dx = mx - pmx, dy = my - pmy, dist = Math.hypot(dx, dy);
+          const steps = Math.min(16, Math.floor(dist / (6 * dpr)) + 1);
+          for (let s = 0; s < steps; s++) {
+            const t = s / steps;
+            spawn(pmx + dx * t, pmy + dy * t, 1);
           }
         }
-        // 점
-        ctx.fillStyle = 'rgba(120,160,220,.5)';
-        for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.4 * dpr, 0, 6.28); ctx.fill(); }
+        pmx = mx; pmy = my;
+
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = stars.length - 1; i >= 0; i--) {
+          const st = stars[i];
+          st.x += st.vx; st.y += st.vy;
+          st.vx *= .96; st.vy *= .96; st.vy += .01 * dpr; /* 살짝 가라앉음 */
+          st.life -= st.decay; st.tw += st.tws;
+          if (st.life <= 0) { stars.splice(i, 1); continue; }
+          const al = st.life * (0.6 + 0.4 * Math.sin(st.tw)); /* 반짝임 */
+          const r = st.r * (0.6 + st.life * 0.6);
+          const g = ctx.createRadialGradient(st.x, st.y, 0, st.x, st.y, r * 4);
+          g.addColorStop(0, 'rgba(' + st.c + ',' + al + ')');
+          g.addColorStop(1, 'rgba(' + st.c + ',0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(st.x, st.y, r * 4, 0, 6.28); ctx.fill();
+          /* 또렷한 중심 코어 */
+          ctx.fillStyle = 'rgba(' + st.c + ',' + (al * 0.9) + ')';
+          ctx.beginPath(); ctx.arc(st.x, st.y, r * 0.6, 0, 6.28); ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        if (stars.length > 1400) stars.splice(0, stars.length - 1400);
         requestAnimationFrame(frame);
       }
       frame();
@@ -760,8 +963,32 @@
       status.textContent = text || '';
       status.className = 'gb-status' + (kind ? ' ' + kind : '');
     }
-    nick.addEventListener('input', () => { nickCount.textContent = nick.value.length + ' / ' + NICK_MAX; });
-    msg.addEventListener('input', () => { msgCount.textContent = msg.value.length + ' / ' + MSG_MAX; });
+    function refreshCount(input, el, max) {
+      const len = input.value.length;
+      el.textContent = len + ' / ' + max;
+      el.classList.toggle('warn', len >= max - Math.ceil(max * 0.1)); // 남은 10% 이내면 강조
+    }
+    nick.addEventListener('input', () => refreshCount(nick, nickCount, NICK_MAX));
+    msg.addEventListener('input', () => refreshCount(msg, msgCount, MSG_MAX));
+
+    // 등록 버튼에서 반짝이가 튀어나오는 작은 축하 효과
+    function burstSparkles(el) {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      for (let i = 0; i < 14; i++) {
+        const s = document.createElement('span');
+        s.className = 'gb-spark';
+        s.style.left = cx + 'px';
+        s.style.top = cy + 'px';
+        const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 60;
+        s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+        s.style.setProperty('--dy', (Math.sin(ang) * dist - 20) + 'px');
+        s.style.animation = 'gb-spark-fly ' + (0.6 + Math.random() * 0.4) + 's ease-out forwards';
+        document.body.appendChild(s);
+        s.addEventListener('animationend', () => s.remove());
+      }
+    }
 
     function fmtTime(iso) {
       const d = new Date(iso);
@@ -775,7 +1002,7 @@
     }
 
     // 목록 렌더링: textContent만 사용 (XSS 방지)
-    function render(items, totalCount) {
+    function render(items, totalCount, highlightFirst) {
       list.textContent = '';
       // 전체 개수는 서버의 count 값을 그대로 쓴다(배열 길이가 아님).
       const n = (typeof totalCount === 'number') ? totalCount : (items ? items.length : 0);
@@ -790,9 +1017,11 @@
       total.textContent = (n > LIST_LIMIT)
         ? ('전체 ' + n + '개 중 최근 ' + LIST_LIMIT + '개')
         : ('전체 ' + n + '개');
+      let first = true;
       for (const it of items) {
         const li = document.createElement('li');
-        li.className = 'gb-item';
+        li.className = 'gb-item' + (highlightFirst && first ? ' is-new' : '');
+        first = false;
         const top = document.createElement('div');
         top.className = 'gb-top';
         const n = document.createElement('span');
@@ -810,7 +1039,7 @@
       }
     }
 
-    async function load() {
+    async function load(highlightFirst) {
       try {
         // 최근 LIST_LIMIT개 조회 + 전체 개수(Content-Range 헤더)로 집계.
         const url = REST +
@@ -825,7 +1054,7 @@
         const range = res.headers.get('Content-Range') || '';
         const totalStr = range.split('/')[1];
         const totalNum = totalStr && totalStr !== '*' ? parseInt(totalStr, 10) : items.length;
-        render(items, totalNum);
+        render(items, totalNum, highlightFirst);
       } catch (e) {
         total.textContent = '';
         list.textContent = '';
@@ -876,10 +1105,11 @@
         }
         // 성공 → 입력란 비우고 목록 새로고침
         nick.value = ''; msg.value = '';
-        nickCount.textContent = '0 / ' + NICK_MAX;
-        msgCount.textContent = '0 / ' + MSG_MAX;
+        nickCount.textContent = '0 / ' + NICK_MAX; nickCount.classList.remove('warn');
+        msgCount.textContent = '0 / ' + MSG_MAX; msgCount.classList.remove('warn');
         setStatus('등록됐어요. 고마워요!', 'ok');
-        await load();
+        burstSparkles(submit);
+        await load(true);
       } catch (err) {
         setStatus('네트워크 오류예요. 잠시 후 다시 시도해 주세요.', 'err');
       } finally {

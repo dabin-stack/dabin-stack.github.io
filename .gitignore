@@ -18,6 +18,8 @@ Thumbs.db
 
 # Local-only files (kept on disk, not tracked)
 scripts/serve-local.mjs
+scripts/dev-server.out.log
+scripts/dev-server.err.log
 final.txt
 response3.txt
 index-code.txt
